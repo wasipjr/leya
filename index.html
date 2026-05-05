@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>برای لیایِ من - از طرف واسع</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Vazirmatn:wght@100;300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --app-height: 100%;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #020617; /* Slate 950 */
+            color: white;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+            height: 100dvh;
+        }
+
+        .font-handwriting {
+            font-family: 'Aref Ruqaa', serif;
+        }
+
+        /* Romantic Red & Burgundy Gradients */
+        .bg-gradient-main {
+            background: linear-gradient(to bottom right, #2e0219, #6e0b27, #0f0208);
+        }
+
+        .text-gold {
+            color: #fbbf24;
+        }
+
+        /* Animated Blobs */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.2;
+            z-index: 0;
+            animation: move 20s infinite ease-in-out;
+            will-change: transform;
+        }
+
+        @keyframes move {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -40px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        /* Floating Particles */
+        .particle {
+            position: absolute;
+            color: rgba(253, 164, 175, 0.2); /* Rose tinted */
+            pointer-events: none;
+            z-index: 1;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-150px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Page Transitions */
+        .fade-in {
+            animation: fadeIn 0.7s forwards cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-out {
+            animation: fadeOut 0.5s forwards cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px) scale(0.97); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+            to { opacity: 0; transform: translateY(-15px) scale(1.03); filter: blur(10px); }
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        main {
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        button:active {
+            transform: scale(0.96);
+            transition: transform 0.1s;
+        }
+    </style>
+</head>
+<body class="bg-gradient-main">
+
+    <!-- Background Decoration -->
+    <div class="blob bg-rose-600 w-[60vw] h-[60vw] top-[-10%] left-[-10%]"></div>
+    <div class="blob bg-red-700 w-[50vw] h-[50vw] bottom-[-5%] right-[-10%]" style="animation-delay: 5s;"></div>
+    <div id="particles-container"></div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 p-5 flex justify-between items-center opacity-60 hover:opacity-100 transition-opacity">
+        <div class="flex items-center gap-2">
+            <i data-lucide="infinity" class="text-rose-400 w-5 h-5"></i>
+            <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-rose-100">Wasi & Leya</span>
+        </div>
+        <button id="music-toggle" class="text-white/50 hover:text-rose-300 transition p-2 focus:outline-none">
+            <i data-lucide="volume-x" class="w-5 h-5"></i>
+        </button>
+    </header>
+
+    <!-- Main Content -->
+    <main id="app-container" class="relative z-10 px-6 py-12 overflow-y-auto w-full">
+        <!-- Content injected by JS -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="fixed bottom-4 left-0 right-0 text-center z-10 pointer-events-none">
+        <p class="text-[9px] sm:text-[10px] text-rose-200/30 uppercase tracking-widest flex items-center justify-center gap-2">
+            از بدخشان تا بنگلادیش <i data-lucide="plane" class="w-3 h-3"></i> فقط تو
+        </p>
+    </footer>
+
+    <script>
+        // --- Story Logic & Data ---
+        const STORY = {
+            'intro': {
+                type: 'intro',
+                title: "برای لیوثا (لیا)",
+                subtitle: "یک تجربه عاشقانه از طرف واسع، برای دختر مسافرش که از بدخشان تا بنگلادیش تمام قلبش را پر کرده.",
+                action: "لمس کن تا وارد دنیای واسع شوی",
+                next: 'check_in'
+            },
+            'check_in': {
+                type: 'choice',
+                question: "سلام مسافرِ شیرینِ من...\nامروز در بنگلادیش حالت چطور است؟",
+                options: [
+                    { text: "دلم پشت بدخشان و واسع دق آورده 🥺", next: 'resp_miss' },
+                    { text: "غرق درس‌های پوهنتون و خسته هستم 📚", next: 'resp_study' },
+                    { text: "بهانه گیر شدیم و دلم قار و ناز میخایه 😤", next: 'resp_mad' }
+                ]
+            },
+            'resp_miss': {
+                type: 'message',
+                text: "صدقه دق آوردنت شوم! فاصله بنگلادیش تا بدخشان هیچ است وقتی تو همیشه در قلبمی.",
+                next: 'birthday_q'
+            },
+            'resp_study': {
+                type: 'message',
+                text: "خسته نباشی محصل لایق و مقبول من! زودتر درس‌هایت را خلاص کن، اینجا یکی بی‌صبرانه منتظرت است.",
+                next: 'birthday_q'
+            },
+            'resp_mad': {
+                type: 'message',
+                text: "ای فدای همو قار و نازت! تو فقط ناز کن، من با تمام وجود خریدارم و منت‌کشی می‌کنم.",
+                next: 'birthday_q'
+            },
+            'birthday_q': {
+                type: 'input',
+                action: 'check_birthday',
+                question: "خب لیا جان، پیش از اینکه زیادتر ناز کنی بگو ببینم... تاریخ دقیق تولد واسع چه وقت است؟ 🧐",
+                placeholder: "مثال: 12 May 2000",
+                buttonText: "بررسی جواب"
+            },
+            'birthday_a_correct': {
+                type: 'message',
+                text: "آفرین لیوثای هوشیارِ من! 😍 معلومه که هیچوقت یادت نمیره. قلبم اکلیلی شد!",
+                next: 'final_message'
+            },
+            'birthday_a_wrong': {
+                type: 'message',
+                text: "ای وای! ۲۰ فبروری ۲۰۰۲ بود! 🤦‍♂️ خو پروا نداره، چون مسافر هستی و درس می‌خوانی، این بار بخشیدمت! 😘",
+                next: 'final_message'
+            },
+            'final_message': {
+                type: 'input',
+                action: 'send_email',
+                question: "حالا از همونجه (بنگلادیش) یک پیام شیرین یا یک درد دل برای واسع بنویس...",
+                placeholder: "هر چه دل تنگت می‌خواهد بنویس...",
+                buttonText: "فرستادن برای واسع 🕊️",
+                next: 'reveal'
+            },
+            'reveal': {
+                type: 'final',
+                title: "پیامت پرواز کرد! ✈️",
+                message: "زودتر برگرد به بدخشانِ جان، که دنیا بدون تو و قار و ناز کردنت صفا ندارد.",
+                highlight: "تو تمامِ دنیای واسع هستی.",
+                signature: "عاشقِ همیشگی‌ات، واسع ❤️"
+            }
+        };
+
+        let currentStep = 'intro';
+        const container = document.getElementById('app-container');
+
+        // --- Core Logic ---
+        function checkBirthday(input) {
+            const str = input.toLowerCase();
+            const hasDay = str.includes('20') || str.includes('۲۰');
+            const hasMonth = str.includes('feb') || str.includes('فبروری') || str.includes('2') || str.includes('۲');
+            const hasYear = str.includes('2002') || str.includes('۲۰۰۲') || str.includes('02') || str.includes('۰۲');
+
+            // If she gets mostly everything right
+            if (hasDay && (hasMonth || hasYear)) {
+                return 'birthday_a_correct';
+            } else {
+                return 'birthday_a_wrong';
+            }
+        }
+
+        function sendEmail(message, nextStep) {
+            const btn = document.getElementById('submit-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i data-lucide="loader-2" class="w-6 h-6 animate-spin mx-auto"></i>';
+            btn.disabled = true;
+            lucide.createIcons();
+
+            // Using FormSubmit AJAX to send directly without page reload
+            fetch("https://formsubmit.co/ajax/texttowasi@gmail.com", {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    "نام": "لیوثا (لیا) ❤️",
+                    "موقعیت": "بنگلادیش (دانشگاه)",
+                    "پیام": message,
+                    _subject: "💌 یک پیام عاشقانه از لیا برای واسع!"
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                transitionTo(nextStep);
+            })
+            .catch(error => {
+                console.error("Error sending email:", error);
+                // Even if it fails (e.g., due to adblocker), we still move to the final screen for good UX
+                transitionTo(nextStep);
+            });
+        }
+
+        // --- Render Functions ---
+        function render() {
+            const step = STORY[currentStep];
+            let html = '';
+
+            if (step.type === 'intro') {
+                html = `
+                    <div class="flex flex-col items-center justify-center text-center space-y-8 sm:space-y-10 fade-in w-full">
+                        <div class="relative">
+                            <div class="absolute inset-0 bg-rose-500 blur-2xl opacity-40 animate-pulse"></div>
+                            <div class="relative flex items-center gap-4 text-rose-100">
+                                <i data-lucide="graduation-cap" class="w-10 h-10 sm:w-12 sm:h-12 text-rose-300"></i>
+                                <i data-lucide="heart" class="text-red-400 animate-pulse fill-current w-8 h-8 sm:w-10 sm:h-10"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-4 px-2">
+                            <h1 class="text-4xl sm:text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-rose-100 to-rose-300 tracking-tighter drop-shadow-lg leading-tight">
+                                ${step.title}
+                            </h1>
+                            <p class="text-base sm:text-lg text-rose-200/80 font-light tracking-wide max-w-[280px] sm:max-w-md mx-auto leading-relaxed">
+                                ${step.subtitle}
+                            </p>
+                        </div>
+                        <button onclick="transitionTo('${step.next}')" class="group relative px-10 py-4 bg-white/10 border border-white/20 rounded-full backdrop-blur-md hover:bg-white/20 transition-all duration-300 overflow-hidden active:scale-95 shadow-[0_0_30px_rgba(225,29,72,0.3)]">
+                            <span class="relative z-10 text-white font-medium flex items-center gap-2">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i> ${step.action}
+                            </span>
+                        </button>
+                    </div>
+                `;
+            } else if (step.type === 'choice') {
+                html = `
+                    <div class="w-full max-w-sm mx-auto fade-in">
+                        <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-white text-center mb-8 leading-relaxed whitespace-pre-line drop-shadow-md px-2">
+                            ${step.question}
+                        </h2>
+                        <div class="space-y-3 sm:space-y-4">
+                            ${step.options.map((opt, i) => `
+                                <button onclick="transitionTo('${opt.next}')" class="w-full p-4 sm:p-5 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-md text-white/90 text-base sm:text-lg hover:bg-rose-900/40 hover:border-rose-400/50 transition-all duration-300 text-right flex items-center justify-between group active:scale-[0.98]">
+                                    <i data-lucide="chevron-left" class="w-5 h-5 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-rose-300"></i>
+                                    <span class="flex-1">${opt.text}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (step.type === 'message') {
+                html = `
+                    <div class="flex flex-col items-center text-center max-w-xs sm:max-w-sm mx-auto fade-in cursor-pointer" onclick="transitionTo('${step.next}')">
+                        <div class="mb-6 sm:mb-8 p-4 bg-rose-900/30 rounded-full border border-rose-400/30 shadow-[0_0_40px_rgba(225,29,72,0.4)]">
+                            <i data-lucide="quote" class="text-rose-300 w-8 h-8 opacity-80"></i>
+                        </div>
+                        <p class="text-xl sm:text-2xl md:text-3xl font-medium text-white leading-loose drop-shadow-lg px-2">
+                            "${step.text}"
+                        </p>
+                        <div class="mt-10 sm:mt-12 text-xs sm:text-sm text-rose-200/40 animate-bounce">
+                            (برای ادامه ضربه بزن)
+                        </div>
+                    </div>
+                `;
+            } else if (step.type === 'input') {
+                html = `
+                    <div class="w-full max-w-sm mx-auto text-center fade-in">
+                        <h2 class="text-xl sm:text-2xl font-bold text-white mb-8 px-2 leading-relaxed">
+                            ${step.question}
+                        </h2>
+                        <div class="relative mb-6 sm:mb-8 group">
+                            <div class="absolute -inset-0.5 bg-gradient-to-r from-rose-500 to-red-600 rounded-2xl blur opacity-30 group-hover:opacity-75 transition duration-500"></div>
+                            <input type="text" id="user-input" placeholder="${step.placeholder}" class="relative w-full bg-[#1a050f] text-white rounded-2xl p-4 sm:p-5 text-center text-lg sm:text-xl outline-none placeholder-rose-200/20 border border-rose-500/30 focus:border-rose-400 transition-colors shadow-inner">
+                        </div>
+                        <button id="submit-btn" onclick="handleInputSubmit('${currentStep}')" class="w-full py-4 rounded-2xl font-bold text-lg bg-rose-600 hover:bg-rose-500 text-white shadow-[0_0_20px_rgba(225,29,72,0.4)] transition-all active:scale-95">
+                            ${step.buttonText}
+                        </button>
+                    </div>
+                `;
+            } else if (step.type === 'final') {
+                html = `
+                    <div class="text-center max-w-sm mx-auto relative fade-in">
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[250px] h-[250px] bg-rose-500/20 rounded-full blur-[80px] pointer-events-none"></div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-rose-200 mb-4 sm:mb-6 drop-shadow-lg px-2">${step.title}</h2>
+                        <p class="text-lg sm:text-xl text-rose-100/80 mb-8 leading-relaxed font-light px-4">${step.message}</p>
+                        <div class="py-6 sm:py-8 border-y border-rose-500/20 mb-8 relative overflow-hidden">
+                            <div class="absolute inset-0 bg-rose-400/5 skew-x-12 opacity-50"></div>
+                            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-200 via-white to-rose-200 drop-shadow-2xl relative z-10 leading-tight px-2">
+                                ${step.highlight}
+                            </h1>
+                        </div>
+                        <p class="text-3xl sm:text-4xl font-handwriting text-amber-300 mt-6 rotate-[-4deg] opacity-90 drop-shadow-sm">${step.signature}</p>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            lucide.createIcons();
+            
+            // Auto focus input if present
+            const inputField = document.getElementById('user-input');
+            if(inputField) {
+                // slight delay to allow transition
+                setTimeout(() => inputField.focus(), 300);
+            }
+        }
+
+        function transitionTo(nextStep) {
+            if (container.firstElementChild) {
+                container.firstElementChild.classList.remove('fade-in');
+                container.firstElementChild.classList.add('fade-out');
+            }
+            setTimeout(() => {
+                currentStep = nextStep;
+                render();
+            }, 400); // slightly faster transition
+        }
+
+        function handleInputSubmit(stepId) {
+            const step = STORY[stepId];
+            const val = document.getElementById('user-input').value.trim();
+            if (!val) return;
+
+            if (step.action === 'check_birthday') {
+                const nextStep = checkBirthday(val);
+                transitionTo(nextStep);
+            } else if (step.action === 'send_email') {
+                sendEmail(val, step.next);
+            }
+        }
+
+        // --- Background Particles ---
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            const particleCount = 15; 
+            const symbols = ['لیا', 'واسع', '❤️', '✈️', '✨', '🌹'];
+
+            for (let i = 0; i < particleCount; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                p.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                p.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(p);
+            }
+        }
+
+        // Initialize
+        createParticles();
+        render();
+
+        // Music Toggle Mock (Visual only, to keep it simple and browser-policy compliant)
+        document.getElementById('music-toggle').addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            if (icon.getAttribute('data-lucide') === 'volume-x') {
+                icon.setAttribute('data-lucide', 'volume-2');
+                this.classList.add('text-rose-300');
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                this.classList.remove('text-rose-300');
+            }
+            lucide.createIcons();
+        });
+
+        // Allow 'Enter' key to trigger button click
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const submitBtn = document.getElementById('submit-btn');
+                if (submitBtn) submitBtn.click();
+            }
+        });
+
+        // Prevention of accidental zoom on mobile
+        document.addEventListener('touchstart', function(event) {
+            if (event.touches.length > 1) {
+                event.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
